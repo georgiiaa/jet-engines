@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Jet engines</title>
+<meta name="claude:search" content="Interactive 3D jet engine explorer. Pick one of five real turbofan engines, spin it, cut it open, watch the air flow, pull it apart part by part and rebuild it in the right order. Ultramarine blue stage with gold and rose rotors, a cross-section chart of temperature and pressure, a true-scale size comparison, and a spotting guide with a quiz for telling which engine an airliner has by blade count. Also known as an exploded view or engine cutaway simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--ikb:#002fa7;--deep:#001f73;--gold:#f5b72e;--rose:#ff4f8b;--sky:#8fdcff;
+--bg:light-dark(#fff,#050b24);--ink:light-dark(#0b0f1c,#eef1fb);--soft:light-dark(#525a70,#a9b3d3);--line:light-dark(#d5d9e6,#26315a);--key:light-dark(#002fa7,#9db7ff);--fill:light-dark(#eef1fb,#0e1840)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,46px)}h3{font-size:23px}p{margin:0;max-width:66ch}a{color:var(--key)}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;min-height:44px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding:clamp(40px,6vw,84px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 372px;height:100vh;height:100svh;min-height:680px;max-height:1100px}
+.stage{position:relative;background:var(--ikb);color:#fff;display:flex;flex-direction:column;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}.stage canvas:active{cursor:grabbing}
+.top{position:relative;padding:22px 24px 0;pointer-events:none}.top button{pointer-events:auto}
+h1{font-size:clamp(30px,3.5vw,46px)}
+.pick{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:12px}
+.pick button{text-align:left;padding:7px 0;line-height:1.25;border-bottom:3px solid transparent;color:#cfdaff}
+.pick b{display:block;font-weight:500;font-size:17px}.pick span{font-size:14px}
+.pick button:hover{color:#fff}.pick [aria-pressed=true]{color:#fff;border-color:var(--gold)}
+#say{margin-top:12px;font:italic 19px/1.35 Georgia,serif;min-height:1.35em;max-width:34ch}
+#tags button{position:absolute;left:0;top:0;min-height:26px;padding:2px 9px;font-size:13px;line-height:1.35;white-space:nowrap;background:#fff;color:#002fa7;border-radius:2px;will-change:transform}
+#tags button::after{content:'';position:absolute;left:var(--x,50%);top:100%;width:1px;height:var(--l,0);background:#fff;opacity:.75}#tags button.dn::after{top:auto;bottom:100%}
+#tags button.on{background:var(--gold);color:#0b0f1c}
+.fill{flex:1;pointer-events:none}
+.zoom{position:absolute;right:16px;top:50%;translate:0 -50%;display:grid;gap:6px}
+.zoom button{width:44px;background:#001f73;color:#fff;border-radius:50%;font-size:20px;line-height:1}.zoom button:hover{background:#fff;color:#002fa7}
+.dock{position:relative;padding:14px 24px 18px;background:var(--deep);display:grid;gap:12px}
+.rpm{position:relative;display:flex;flex-wrap:wrap;gap:4px 22px;padding:0 24px 12px;font-size:14px;font-variant-numeric:tabular-nums;pointer-events:none}
+.rpm i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px}.sl label{display:grid;grid-template-columns:auto 1fr 48px;gap:12px;align-items:center;font-size:15px}
+.sl output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:#7f9cf5}input[type=range]::-moz-range-track{height:3px;background:#7f9cf5}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;margin-top:-9.5px;border-radius:50%;background:#fff}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff}
+.btn{display:flex;flex-wrap:wrap;gap:8px}
+.btn button{padding:0 15px;border:1px solid #7f9cf5;border-radius:3px;font-size:15px;color:#fff}
+.btn button:hover{background:#0b37a8}.btn [aria-pressed=true]{background:#fff;color:#002fa7;border-color:#fff}
+.btn .go{background:var(--gold);border-color:var(--gold);color:#0b0f1c;font-weight:500}.btn .go:hover{background:#ffcf5e}
+.btn [hidden]{display:none}.gap{flex:1}
+.side{overflow-y:auto;padding:24px 24px 28px;border-left:0}
+.side p+p,.side h3+p{margin-top:10px}.side .k{color:var(--soft);font-size:15px}
+.side dl{display:grid;grid-template-columns:auto 1fr;margin:18px 0;font-size:15px}
+.side dt,.side dd{padding:7px 0;border-top:1px solid var(--line);margin:0}.side dt{color:var(--soft);padding-right:16px}.side dd{text-align:right;font-variant-numeric:tabular-nums}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.act button{padding:0 14px;border-radius:3px;background:#002fa7;color:#fff;font-size:15px}.act button+button{background:none;color:var(--key);box-shadow:inset 0 0 0 1px var(--key)}
+.side h4{font-size:15px;font-weight:500;margin:22px 0 4px}
+#list{list-style:none;padding:0;margin:0}#list button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border-top:1px solid var(--line);font-size:15px;padding:0}
+#list button:hover{color:var(--key)}#list i{flex:none;width:12px;height:12px;border-radius:50%}#list small{margin-left:auto;font-size:13px;color:var(--soft)}
+#list .on{font-weight:500;color:var(--key)}
+@media(max-width:980px){.lab{display:block;height:auto;max-height:none;min-height:0}.stage{height:min(92svh,860px);min-height:660px}.side{overflow:visible;padding:28px max(4vw,16px)}.top,.rpm,.dock{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}.pick{gap:2px 18px}}
+@media(max-width:600px){.sl{grid-template-columns:1fr;gap:0}.pick{flex-wrap:nowrap;overflow-x:auto;pointer-events:auto;margin-inline:-16px;padding-inline:16px}.pick button{flex:none}.stage{height:auto;min-height:0}.fill{flex:none;height:300px}.zoom{top:calc(50% - 60px);right:8px}.dock{padding-bottom:14px}.btn button{padding:0 12px}.gap{display:none}}
+</style>
+<main>
+<section class="lab" aria-label="Engine workshop">
+  <div class="stage" id="stage">
+    <canvas id="c" aria-label="3D engine. Drag to turn, click a part to select it. Every part is also in the parts list."></canvas>
+    <div id="tags"></div>
+    <div class="top"><h1>Jet engines</h1><div class="pick" id="pick"></div><div id="say" role="status">Drag to turn it. Click any part.</div><a class="jump" href="#spot">Find the engine on your flight</a></div>
+    <div class="fill"></div>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Reset the view" style="font-size:14px">Fit</button></div>
+    <div class="rpm" id="rpm"></div>
+    <div class="dock">
+      <div class="sl"><label for="speed">Shaft speed<input type="range" id="speed" min="0" max="100" value="60"><output id="speedo">60%</output></label>
+      <label for="explode">Pull apart<input type="range" id="explode" min="0" max="100" value="0"><output id="explodeo">0%</output></label></div>
+      <div class="btn"><button id="cut" aria-pressed="true">Cutaway</button><button id="air" aria-pressed="false">Airflow</button><button id="tint" aria-pressed="true">Colour by shaft</button><button id="burn" aria-pressed="false" hidden>Afterburner</button><span class="gap"></span>
+      <button id="strip">Take it all apart</button><button id="mend">Put it back</button><button id="quiz" class="go">Rebuild it yourself</button></div>
+    </div>
+  </div>
+  <aside class="side"><div id="info" aria-live="polite"></div><h4>Parts, front to back</h4><ul id="list"></ul></aside>
+</section>
+
+<style>
+.spot p.lead{margin:14px 0 26px;font-size:18px}
+.planes{display:flex;flex-wrap:wrap;gap:8px}.planes button{padding:0 14px;border:1px solid var(--line);border-radius:3px;font-size:15px}.planes button:hover{border-color:var(--key)}.planes [aria-pressed=true]{background:#002fa7;border-color:#002fa7;color:#fff}
+#verdict{font:23px/1.4 Georgia,serif;margin:30px 0 24px;max-width:60ch;min-height:2.8em}
+#cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}#cands article{max-width:460px}
+.pic{background:var(--ikb);color:#fff;padding:20px 20px 12px;text-align:center;font-size:14px}.pic svg{display:block;width:100%;height:auto}.pic svg:first-child{max-width:300px;margin:auto}.pic svg:nth-child(2){max-width:250px;margin:14px auto 6px;overflow:hidden}
+#cands h3{margin:18px 0 6px}
+@media(min-width:761px){#cands.one{display:block}.one article{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:44px;align-items:center;max-width:none!important}}.cnt{color:var(--soft);font-size:15px;line-height:1.4;margin-bottom:8px}.cnt b{font:400 34px/1 Georgia,serif;color:var(--ink)}
+#cands .tx button,.how button{color:var(--key);text-decoration:underline;text-underline-offset:4px;padding:0;text-align:left}
+.how{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;margin-top:16px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:24px 40px;margin:44px 0 0;border-top:1px solid var(--line);padding-top:26px}.tips h3{margin-bottom:8px}
+.drill{background:var(--fill)}.drill .in{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px 52px;align-items:center}
+.drill h2{margin-bottom:16px}#qask{font-size:18px}#qopts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}#qopts button,#qnext{padding:0 18px;border-radius:3px;border:1px solid var(--key);color:var(--key)}#qopts button:not(:disabled):hover{background:#002fa7;color:#fff}
+#qopts .yes{background:#002fa7;border-color:#002fa7;color:#fff}#qopts .no{border-color:#c2185b;color:light-dark(#b0124f,#ff8fb5);text-decoration:line-through}#qopts button:disabled{cursor:default}
+#qsay{min-height:4.7em}#qnext{background:var(--gold);border-color:var(--gold);color:#0b0f1c}#qscore{color:var(--soft);font-variant-numeric:tabular-nums}.qf{display:flex;gap:18px;align-items:center;min-height:44px}
+.jump{color:#fff;font-size:16px;text-underline-offset:4px;pointer-events:auto;display:inline-block;padding:8px 0}
+@media(max-width:760px){.drill .in{grid-template-columns:minmax(0,1fr)}.drill .pic{max-width:340px}}
+</style>
+<section class="band spot" id="spot"><div class="in">
+  <h2>Which engine is on my plane?</h2>
+  <p class="lead">Start with the aircraft, because it rules out almost everything. It is on your booking and on the safety card. Many types only ever have one engine.</p>
+  <div class="planes" id="planes" role="group" aria-label="Aircraft type"></div>
+  <p id="verdict" aria-live="polite"></p>
+  <div id="cands"></div>
+  <div class="how"><button id="nums">Number the blades in the drawings</button></div>
+  <div class="tips">
+    <div><h3>From the gate</h3><p>You are looking at the front, so count blades. Take a photo and count from that. Start at a blade you can find again, such as the one straight up.</p></div>
+    <div><h3>From a window seat</h3><p>You see the side or the back instead. Ask three things. Is there one exit or two? Does the core stick out? Is the edge saw-toothed?</p></div>
+    <div><h3>To check yourself</h3><p>Note the registration painted near the tail, such as N12345, and look it up on a flight tracking site. The full type code usually gives the engine away.</p></div>
+  </div>
+</div></section>
+<section class="band drill"><div class="in">
+  <div class="pic" id="qpic"></div>
+  <div><h2>Practise before you fly</h2><p id="qask"></p><div id="qopts"></div><p id="qsay" role="status"></p><div class="qf"><button id="qnext" hidden>Next engine</button><span id="qscore"></span></div></div>
+</div></section>
+
+<style>
+.try{background:var(--bg)}.tries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 40px;margin-top:28px}
+.tries div{border-top:1px solid var(--key);padding:18px 0 24px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.tries p{flex:1}
+.tries button{color:var(--key);text-decoration:underline;text-underline-offset:4px;padding:0;text-align:left}
+</style>
+<section class="band try"><div class="in"><h2>Six things to try on the engines</h2><div class="tries" id="tries"></div></div></section>
+
+<style>
+.cyc .in{display:grid;gap:20px}#sec{display:block;width:100%;min-width:680px}.scroll{overflow-x:auto}
+#sec text{font:14px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:var(--ink)}#sec .s{fill:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:24px 36px;margin-top:8px}.steps p{margin-top:8px}
+.note{font-size:14px;color:var(--soft);max-width:80ch}
+.swap{display:flex;flex-wrap:wrap;gap:0 20px}.swap button{padding:0;border-bottom:3px solid transparent;color:var(--soft)}.swap [aria-pressed=true]{color:var(--ink);border-color:var(--key)}
+</style>
+<section class="band cyc"><div class="in">
+  <h2>Squeeze first, then burn, then collect</h2>
+  <p>A turbofan is a compressor that pays for itself. Fuel burned in squeezed air gives back more work than the squeezing cost. The turbines take most of that work to keep the shafts turning. On an airliner the fan then turns it into thrust by pushing a lot of air gently.</p>
+  <div class="swap" id="swap"></div>
+  <div class="scroll"><svg id="sec" role="img" aria-label="Cross-section of the selected engine above its temperature and pressure from front to back"></svg></div>
+  <p class="note" id="secnote"></p>
+  <div class="steps">
+    <div><h3>Compress</h3><p>Each spinning row speeds the air up and each still row slows it into pressure. Air gets hot from squeezing alone, before any fuel is added.</p></div>
+    <div><h3>Burn</h3><p>Pressure stays nearly flat while temperature leaps. Hot gas takes up more room, so it leaves faster than it came in.</p></div>
+    <div><h3>Collect</h3><p>Turbine blades turn that rush into torque. The first turbine drives the compressor nearest to it, and the last one reaches forward to the fan.</p></div>
+    <div><h3>Push</h3><p>Thrust is mass flow times the speed added. Energy goes with speed squared, so moving more air more slowly gives the same push for less fuel.</p></div>
+  </div>
+</div></section>
+
+<style>
+.cmp{background:var(--ikb);color:#fff}.cmp .note{color:#cfdaff}
+#sizes{display:block;width:100%;height:auto;margin:26px 0 8px}#sizes text{fill:#fff;font:15px "Helvetica Neue",Helvetica,Arial,sans-serif}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px 48px;margin:34px 0 24px}
+.bars h3{margin-bottom:6px}.bars p{font-size:15px;color:#dbe4ff;margin-bottom:12px;min-height:4.6em}
+.bar{display:grid;grid-template-columns:86px 1fr 92px;gap:10px;align-items:center;font-size:15px;padding:5px 0;font-variant-numeric:tabular-nums}.bar i{display:block;height:14px;background:#fff}.bar.hot i{background:var(--gold)}.bar span:last-child{text-align:right}
+</style>
+<section class="band cmp"><div class="in">
+  <h2>Sixty years of moving more air, more slowly</h2>
+  <div class="scroll"><svg id="sizes" viewBox="0 0 1200 392" style="min-width:640px" role="img" aria-label="Fan fronts of the five engines drawn to the same scale beside a person 1.75 metres tall"></svg></div>
+  <p class="note">Fan fronts at one scale. The gold disc is the share of the incoming air that goes on through the core; the rest goes round it.</p>
+  <div class="bars" id="bars"></div>
+</div></section>
+
+<style>.end .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px 56px}.end p{margin-top:12px}.end ul{padding-left:18px;margin:12px 0 0}.end li{padding:3px 0;overflow-wrap:anywhere}</style>
+<section class="band end"><div class="in">
+  <div><h2>What is true and what is drawn</h2><p>Fan diameters, stage counts, fan blade counts on the three airliner engines from the CFM56 on, bypass ratios, shaft speeds and the gear ratio come from the published sources listed here. The model uses them directly.</p>
+  <p>The curves of the air passages, the blade counts inside the core and the accessory layouts are drawn to look right, not measured. The order of dismantling follows how modules nest, simplified from real shop practice. Nothing here is for maintenance use.</p>
+  <p>The spotting drawings use the real number of blades, with simplified blade shapes and pods. I found no solid source for the counts on the CF34, PW1500G, Trent 7000 and CF6-80E1, so the guide leaves them out. It covers common airliners, not every variant.</p>
+  <p>Not found in a public source, so estimated: the F100’s shaft speeds and the PW1100G’s overall pressure ratio. Rotors turn 200 times slower than life so you can see them, with the ratio between shafts kept.</p></div>
+  <div><h2>Sources</h2><ul>
+  <li><a href="https://www.easa.europa.eu/en/downloads/7795/en">EASA type certificate E.004, CFM56-7B</a></li>
+  <li><a href="https://www.easa.europa.eu/en/downloads/20016/en">EASA type certificate IM.E.093, PW1100G-JM</a></li>
+  <li><a href="https://corpora.tika.apache.org/base/docs/govdocs1/163/163150.pdf">FAA type certificate E2EA, JT8D</a></li>
+  <li><a href="https://www.rolls-royce.com/~/media/Files/R/Rolls-Royce/documents/civil-aerospace-downloads/High-Res-posters/High-Res-poster_Trent-XWB.pdf">Rolls-Royce Trent XWB technical data</a></li>
+  <li><a href="https://en.wikipedia.org/wiki/Rolls-Royce_Trent_XWB">Wikipedia, Trent XWB (shaft speeds)</a></li>
+  <li><a href="https://web.eng.fiu.edu/allstar/P&amp;WEngines03.html">Pratt &amp; Whitney F100-PW-229 data, via FIU</a></li>
+  <li><a href="https://engineering.purdue.edu/~propulsi/propulsion/jets/tfans/jt8d.html">Purdue propulsion, JT8D family</a></li>
+  <li><a href="https://en.wikipedia.org/wiki/Pratt_%26_Whitney_PW1000G">Wikipedia, PW1000G family</a></li>
+  <li><a href="https://en.wikipedia.org/wiki/CFM_International_CFM56">Wikipedia, CFM56 family</a></li>
+  <li><a href="https://www.aviationpros.com/engines-components/aircraft-engines/turbine-engines-parts/article/12328944/taking-the-leap-cfms-successor-to-the-fabulous-56">AviationPros, LEAP fan</a></li>
+  <li><a href="https://compositesworld.com/articles/3-d-preformed-composites-the-leap-into-leap">CompositesWorld, LEAP and CFM56 blade counts</a></li>
+  <li><a href="https://en.wikipedia.org/wiki/Rolls-Royce_Trent">Wikipedia, Trent family</a></li>
+  <li><a href="https://en.wikipedia.org/wiki/Pratt_%26_Whitney_PW4000">Wikipedia, PW4000</a>, <a href="https://en.wikipedia.org/wiki/Pratt_%26_Whitney_PW2000">PW2000</a>, <a href="https://en.wikipedia.org/wiki/General_Electric_GE90">GE90 and CF6</a>, <a href="https://en.wikipedia.org/wiki/General_Electric_GEnx">GEnx</a></li>
+  <li><a href="https://aircraft-commerce.com/wp-content/uploads/aircraft-commerce-docs1/Maintenance/2013/ISSUE89_MTCE.pdf">Aircraft Commerce, RB211-535</a></li>
+  <li><a href="https://flyawaysimulation.com/ask/answers/airbus-a320-engine-types-differences/">Fly Away Simulation, A320 type codes</a></li>
+  <li><a href="https://www.flightradar24.com/blog/airbus-boeing-visual-differences/">Flightradar24, which aircraft have chevrons</a></li></ul></div>
+</div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script src="engines.js"></script><script src="build.js"></script><script src="app.js"></script><script src="spot.js"></script>
+</body></html>
